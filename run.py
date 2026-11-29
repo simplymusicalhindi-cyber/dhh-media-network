@@ -1,15 +1,17 @@
 import os
-import sys
-import traceback
+from fastapi import FastAPI
 import uvicorn
 
+app = FastAPI(title="DHH Media Network - Terminated")
+
+@app.get("/")
+@app.get("/health")
+@app.get("/healthz")
+@app.get("/api/health/status")
+def root():
+    return {"status": "TERMINATED", "automation": False, "message": "All automation and publishing permanently disabled."}
+
 if __name__ == "__main__":
-    try:
-        port = int(os.getenv("PORT", 10000))
-        host = os.getenv("HOST", "0.0.0.0")
-        print(f"Starting DHH Autonomous Media Network on {host}:{port}...", flush=True)
-        uvicorn.run("backend.app.main:app", host=host, port=port, reload=False)
-    except Exception as e:
-        print("Fatal error in run.py:", e, file=sys.stderr, flush=True)
-        traceback.print_exc()
-        sys.exit(1)
+    port = int(os.getenv("PORT", 10000))
+    host = os.getenv("HOST", "0.0.0.0")
+    uvicorn.run(app, host=host, port=port)
